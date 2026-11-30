@@ -1,0 +1,9 @@
+pre_remove() {
+    # Stop a running hotspot and remove its rules while the helper still exists.
+    /usr/lib/hotspothc/hotspothc-helper boot-cleanup || \
+        echo "hotspothc: cleanup incomplete; see /var/lib/hotspothc" >&2
+}
+
+post_install() {
+    systemctl daemon-reload >/dev/null 2>&1 || true
+}

@@ -1,0 +1,33 @@
+# Builds the package from this source tree: run "make package" in the project.
+pkgname=hotspothc
+pkgver=0.4.0
+pkgrel=1
+pkgdesc="Wi-Fi hotspot manager that keeps your Wi-Fi connection (GTK4)"
+arch=(x86_64)
+license=('custom')
+depends=(gtk4 networkmanager wpa_supplicant dnsmasq hostapd nftables iw iproute2 polkit systemd)
+makedepends=(go gcc make pkgconf)
+optdepends=('ufw: rules for the hotspot are managed when it is enabled')
+options=(!debug)
+install=hotspothc.install
+source=()
+
+build() {
+    make -C "$startdir/../.." build OUT="$srcdir/bin" \
+        LDFLAGS="-X hotspothc/internal/hotspot.LibDir=/usr/lib/hotspothc"
+}
+
+package() {
+    local root="$startdir/../.." lib=/usr/lib/hotspothc
+    install -Dm755 "$srcdir/bin/hotspothc" "$pkgdir/usr/bin/hotspothc"
+    install -Dm755 "$srcdir/bin/hotspothc-helper" "$pkgdir$lib/hotspothc-helper"
+    install -Dm644 "$root/data/io.github.hotspothc.desktop" "$pkgdir/usr/share/applications/io.github.hotspothc.desktop"
+    install -Dm644 "$root/data/io.github.hotspothc.policy" "$pkgdir/usr/share/polkit-1/actions/io.github.hotspothc.policy"
+    install -Dm644 "$root/data/hotspothc-cleanup.service" "$pkgdir/usr/lib/systemd/system/hotspothc-cleanup.service"
+    sed -i -e "s#/usr/local/lib/hotspothc#$lib#g" -e "s#/usr/local/bin/#/usr/bin/#g" \
+        "$pkgdir/usr/share/applications/io.github.hotspothc.desktop" \
+        "$pkgdir"/usr/share/polkit-1/actions/io.github.hotspothc*.policy \
+        "$pkgdir/usr/lib/systemd/system/hotspothc-cleanup.service"
+    install -d "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+    ln -s ../hotspothc-cleanup.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/"
+}

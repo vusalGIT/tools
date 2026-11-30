@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hotspothc
+Comment=Wi-Fi hotspot manager
+Comment[az]=Wi-Fi hotspot idarəedicisi
+Exec=/usr/local/bin/hotspothc
+Icon=network-wireless-hotspot
+Terminal=false
+Categories=Network;

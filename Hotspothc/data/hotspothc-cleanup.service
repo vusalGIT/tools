@@ -1,0 +1,13 @@
+[Unit]
+Description=Remove Hotspothc firewall rules left over from before a reboot
+After=local-fs.target ufw.service
+# Either record means something may need removing ("|": any one is enough).
+ConditionPathExists=|/var/lib/hotspothc/apsta.json
+ConditionPathExists=|/var/lib/hotspothc/helper.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/hotspothc/hotspothc-helper boot-cleanup
+
+[Install]
+WantedBy=multi-user.target
